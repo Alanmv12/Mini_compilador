@@ -1,0 +1,73 @@
+Archivo:   ejemplos/valido_01_basico.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== TRAZA LR(1) ===
+Paso | Pila                                     | Entrada        | Accion
+   1 | $ 0                                      | int            | Desplazar, ir a 5
+   2 | $ 0 int 5                                | x              | Desplazar, ir a 8
+   3 | $ 0 int 5 x 8                            | ;              | Reducir R7 <ListaVar> ::= \e
+   4 | $ 0 int 5 x 8 <ListaVar> 9               | ;              | Desplazar, ir a 12
+   5 | $ 0 int 5 x 8 <ListaVar> 9 ; 12          | float          | Reducir R6 <DefVar> ::= tipo identificador <ListaVar> ;
+   6 | $ 0 <DefVar> 4                           | float          | Reducir R4 <Definicion> ::= <DefVar>
+   7 | $ 0 <Definicion> 3                       | float          | Desplazar, ir a 5
+   8 | $ 0 <Definicion> 3 float 5               | pi             | Desplazar, ir a 8
+   9 | $ 0 <Definicion> 3 float 5 pi 8          | ;              | Reducir R7 <ListaVar> ::= \e
+  10 | $ 0 <Definicion> 3 float 5 pi 8 <ListaVar> 9 | ;              | Desplazar, ir a 12
+  11 | $ 0 <Definicion> 3 float 5 pi 8 <ListaVar> 9 ; 12 | int            | Reducir R6 <DefVar> ::= tipo identificador <ListaVar> ;
+  12 | $ 0 <Definicion> 3 <DefVar> 4            | int            | Reducir R4 <Definicion> ::= <DefVar>
+  13 | $ 0 <Definicion> 3 <Definicion> 3        | int            | Desplazar, ir a 5
+  14 | $ 0 <Definicion> 3 <Definicion> 3 int 5  | suma           | Desplazar, ir a 8
+  15 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 | (              | Desplazar, ir a 11
+  16 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 | int            | Desplazar, ir a 15
+  17 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 int 15 | a              | Desplazar, ir a 18
+  18 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 int 15 a 18 | ,              | Desplazar, ir a 22
+  19 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 int 15 a 18 , 22 | int            | Desplazar, ir a 32
+  20 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 int 15 a 18 , 22 int 32 | b              | Desplazar, ir a 51
+  21 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 int 15 a 18 , 22 int 32 b 51 | )              | Reducir R12 <ListaParam> ::= \e
+  22 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 int 15 a 18 , 22 int 32 b 51 <ListaParam> 67 | )              | Reducir R13 <ListaParam> ::= , tipo identificador <ListaParam>
+  23 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 int 15 a 18 <ListaParam> 21 | )              | Reducir R11 <Parametros> ::= tipo identificador <ListaParam>
+  24 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 | )              | Desplazar, ir a 17
+  25 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 | {              | Desplazar, ir a 20
+  26 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 | int            | Desplazar, ir a 5
+  27 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 | resultado      | Desplazar, ir a 8
+  28 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 resultado 8 | ;              | Reducir R7 <ListaVar> ::= \e
+  29 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 resultado 8 <ListaVar> 9 | ;              | Desplazar, ir a 12
+  30 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 resultado 8 <ListaVar> 9 ; 12 | resultado      | Reducir R6 <DefVar> ::= tipo identificador <ListaVar> ;
+  31 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefVar> 25 | resultado      | Reducir R17 <DefLocal> ::= <DefVar>
+  32 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 | resultado      | Desplazar, ir a 27
+  33 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 | =              | Desplazar, ir a 35
+  34 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 | a              | Desplazar, ir a 46
+  35 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 a 46 | +              | Reducir R36 <Termino> ::= identificador
+  36 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Termino> 44 | +              | Reducir R52 <Expresion> ::= <Termino>
+  37 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Expresion> 52 | +              | Desplazar, ir a 59
+  38 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Expresion> 52 + 59 | b              | Desplazar, ir a 46
+  39 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Expresion> 52 + 59 b 46 | ;              | Reducir R36 <Termino> ::= identificador
+  40 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Expresion> 52 + 59 <Termino> 44 | ;              | Reducir R52 <Expresion> ::= <Termino>
+  41 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Expresion> 52 + 59 <Expresion> 75 | ;              | Reducir R47 <Expresion> ::= <Expresion> opSuma <Expresion>
+  42 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Expresion> 52 | ;              | Desplazar, ir a 68
+  43 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 resultado 27 = 35 <Expresion> 52 ; 68 | return         | Reducir R21 <Sentencia> ::= identificador = <Expresion> ;
+  44 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <Sentencia> 26 | return         | Reducir R18 <DefLocal> ::= <Sentencia>
+  45 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 | return         | Desplazar, ir a 30
+  46 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 return 30 | resultado      | Desplazar, ir a 46
+  47 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 return 30 resultado 46 | ;              | Reducir R36 <Termino> ::= identificador
+  48 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 return 30 <Termino> 44 | ;              | Reducir R52 <Expresion> ::= <Termino>
+  49 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 return 30 <Expresion> 40 | ;              | Reducir R30 <ValorRegresa> ::= <Expresion>
+  50 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 return 30 <ValorRegresa> 39 | ;              | Desplazar, ir a 57
+  51 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 return 30 <ValorRegresa> 39 ; 57 | }              | Reducir R24 <Sentencia> ::= return <ValorRegresa> ;
+  52 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 <Sentencia> 26 | }              | Reducir R18 <DefLocal> ::= <Sentencia>
+  53 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 <DefLocal> 24 | }              | Reducir R15 <DefLocales> ::= \e
+  54 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 <DefLocal> 24 <DefLocales> 34 | }              | Reducir R16 <DefLocales> ::= <DefLocal> <DefLocales>
+  55 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocal> 24 <DefLocales> 34 | }              | Reducir R16 <DefLocales> ::= <DefLocal> <DefLocales>
+  56 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 <DefLocales> 34 | }              | Reducir R16 <DefLocales> ::= <DefLocal> <DefLocales>
+  57 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocales> 23 | }              | Desplazar, ir a 33
+  58 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocales> 23 } 33 | $              | Reducir R14 <BloqFunc> ::= { <DefLocales> }
+  59 | $ 0 <Definicion> 3 <Definicion> 3 int 5 suma 8 ( 11 <Parametros> 14 ) 17 <BloqFunc> 19 | $              | Reducir R9 <DefFunc> ::= tipo identificador ( <Parametros> ) <BloqFunc>
+  60 | $ 0 <Definicion> 3 <Definicion> 3 <DefFunc> 6 | $              | Reducir R5 <Definicion> ::= <DefFunc>
+  61 | $ 0 <Definicion> 3 <Definicion> 3 <Definicion> 3 | $              | Reducir R2 <Definiciones> ::= \e
+  62 | $ 0 <Definicion> 3 <Definicion> 3 <Definicion> 3 <Definiciones> 7 | $              | Reducir R3 <Definiciones> ::= <Definicion> <Definiciones>
+  63 | $ 0 <Definicion> 3 <Definicion> 3 <Definiciones> 7 | $              | Reducir R3 <Definiciones> ::= <Definicion> <Definiciones>
+  64 | $ 0 <Definicion> 3 <Definiciones> 7      | $              | Reducir R3 <Definiciones> ::= <Definicion> <Definiciones>
+  65 | $ 0 <Definiciones> 2                     | $              | Reducir R1 <programa> ::= <Definiciones>
+  66 | $ 0 <programa> 1                         | $              | ACEPTAR
+
+RESULTADO: ACEPTADO (36 reducciones)

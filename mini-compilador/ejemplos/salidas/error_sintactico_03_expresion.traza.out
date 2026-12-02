@@ -1,0 +1,29 @@
+Archivo:   ejemplos/error_sintactico_03_expresion.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== TRAZA LR(1) ===
+Paso | Pila                                     | Entrada        | Accion
+   1 | $ 0                                      | int            | Desplazar, ir a 5
+   2 | $ 0 int 5                                | main           | Desplazar, ir a 8
+   3 | $ 0 int 5 main 8                         | (              | Desplazar, ir a 11
+   4 | $ 0 int 5 main 8 ( 11                    | )              | Reducir R10 <Parametros> ::= \e
+   5 | $ 0 int 5 main 8 ( 11 <Parametros> 14    | )              | Desplazar, ir a 17
+   6 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 | {              | Desplazar, ir a 20
+   7 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 | int            | Desplazar, ir a 5
+   8 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 | x              | Desplazar, ir a 8
+   9 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 x 8 | ;              | Reducir R7 <ListaVar> ::= \e
+  10 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 x 8 <ListaVar> 9 | ;              | Desplazar, ir a 12
+  11 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 int 5 x 8 <ListaVar> 9 ; 12 | x              | Reducir R6 <DefVar> ::= tipo identificador <ListaVar> ;
+  12 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefVar> 25 | x              | Reducir R17 <DefLocal> ::= <DefVar>
+  13 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 | x              | Desplazar, ir a 27
+  14 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 x 27 | =              | Desplazar, ir a 35
+  15 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 x 27 = 35 | 4              | Desplazar, ir a 47
+  16 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 x 27 = 35 4 47 | +              | Reducir R37 <Termino> ::= entero
+  17 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 x 27 = 35 <Termino> 44 | +              | Reducir R52 <Expresion> ::= <Termino>
+  18 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 x 27 = 35 <Expresion> 52 | +              | Desplazar, ir a 59
+  19 | $ 0 int 5 main 8 ( 11 <Parametros> 14 ) 17 { 20 <DefLocal> 24 x 27 = 35 <Expresion> 52 + 59 | *              | ERROR
+
+=== ERRORES ===
+[sintactico] linea 3, columna 13: no se esperaba '*' (opMul). Se esperaba: 'identificador', 'entero', 'real', 'cadena', 'opSuma', 'opNot', '('
+
+RESULTADO: RECHAZADO

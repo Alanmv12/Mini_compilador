@@ -1,0 +1,32 @@
+Archivo:   ejemplos/error_sintactico_01_punto_coma.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== TOKENS ===
+linea:col  columna  simbolo        lexema
+1:1              4  tipo           int
+1:5              0  identificador  sumar
+1:10            14  (              (
+1:11             4  tipo           int
+1:15             0  identificador  a
+1:16            13  ,              ,
+1:18             4  tipo           int
+1:22             0  identificador  b
+1:23            15  )              )
+1:25            16  {              {
+2:5              4  tipo           int
+2:9              0  identificador  r
+2:10            12  ;              ;
+3:5              0  identificador  r
+3:7             18  =              =
+3:9              0  identificador  a
+3:11             5  opSuma         +
+3:13             0  identificador  b
+4:5             21  return         return
+4:12             0  identificador  r
+4:13            12  ;              ;
+5:1             17  }              }
+
+=== ERRORES ===
+[sintactico] linea 4, columna 5: no se esperaba 'return' (return). Se esperaba: 'opSuma', 'opMul', 'opRelac', 'opOr', 'opAnd', 'opIgualdad', ';', ',', ...
+
+RESULTADO: RECHAZADO
