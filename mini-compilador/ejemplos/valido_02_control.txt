@@ -1,4 +1,4 @@
-// Factorial iterativo, maximo de dos numeros y un programa principal
+// Factorial iterativo, maximo de dos numeros y un main que los usa
 int factorial(int n) {
     int r;
     r = 1;
@@ -17,11 +17,12 @@ int max(int a, int b) {
     }
 }
 
-int principal() {
+int main() {
     int x, y;
     x = factorial(5);
     y = max(x, 100);
-    if (x == y) return 0;
+    if (x != y) return 1;
+    imprime("factorial(5) =", x, "max =", y);
     imprime("listo", x + 1.5);
-    return;
+    return 0;
 }

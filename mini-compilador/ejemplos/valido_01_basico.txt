@@ -6,3 +6,11 @@ int suma(int a, int b) {
     resultado = a + b;
     return resultado;
 }
+
+int main() {
+    x = suma(2, 3);
+    pi = 3.14;
+    imprime("2 + 3 =", x);
+    imprime("pi =", pi);
+    return 0;
+}

@@ -1,29 +1,13 @@
 Archivo:   ejemplos/error_sintactico_03_expresion.txt
 Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
 
-=== TOKENS ===
-linea:col  columna  simbolo        lexema
-1:1              4  tipo           int
-1:5              0  identificador  main
-1:9             14  (              (
-1:10            15  )              )
-1:12            16  {              {
-2:5              4  tipo           int
-2:9              0  identificador  x
-2:10            12  ;              ;
-3:5              0  identificador  x
-3:7             18  =              =
-3:9              1  entero         4
-3:11             5  opSuma         +
-3:13             6  opMul          *
-3:15             1  entero         2
-3:16            12  ;              ;
-4:5             21  return         return
-4:12             0  identificador  x
-4:13            12  ;              ;
-5:1             17  }              }
-
 === ERRORES ===
 [sintactico] linea 3, columna 13: no se esperaba '*' (opMul). Se esperaba: 'identificador', 'entero', 'real', 'cadena', 'opSuma', 'opNot', '('
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  ERROR (se detuvo el analisis)
+Semantico:   omitido
+Codigo:      omitido
 
 RESULTADO: RECHAZADO

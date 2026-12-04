@@ -1,0 +1,15 @@
+Archivo:   ejemplos/valido_01_basico.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  OK
+Semantico:   OK
+Codigo:      generado (24 instrucciones)
+
+RESULTADO: COMPILADO
+
+=== EJECUCION ===
+2 + 3 = 5
+pi = 3.14
+[main regreso 0]

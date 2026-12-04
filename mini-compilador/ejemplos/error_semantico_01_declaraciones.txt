@@ -1,0 +1,10 @@
+int x;
+int x;                    // redeclarada
+
+int main() {
+    int a;
+    a = b + 1;            // b no existe
+    c = 5;                // c no existe
+    foo(a);               // foo no existe
+    return a;
+}

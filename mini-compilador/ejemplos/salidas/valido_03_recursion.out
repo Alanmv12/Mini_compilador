@@ -1,0 +1,10 @@
+Archivo:   ejemplos/valido_03_recursion.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  OK
+Semantico:   OK
+Codigo:      generado (133 instrucciones)
+
+RESULTADO: COMPILADO

@@ -2,11 +2,14 @@
 Analizador sintactico LR(1) dirigido por tabla, con pila de objetos.
 
 El lexico se llama bajo demanda (un token a la vez), asi que ambos
-analisis corren combinados en una sola pasada.
+analisis corren combinados en una sola pasada. En cada reduccion se
+construye el nodo del arbol sintactico (ver arbol.py), de modo que al
+aceptar la cadena el parser entrega tambien el arbol del programa.
 """
 
 from dataclasses import dataclass, field
 
+import arbol
 from errores import Diagnostico
 from lexico import Lexico
 from pila import Pila, Terminal, NoTerminal, Estado
@@ -19,6 +22,7 @@ class Resultado:
     sintaxis_ok: bool
     errores: list = field(default_factory=list)     # lexicos + sintactico
     reglas: list = field(default_factory=list)      # numeros de regla aplicados
+    arbol: object = None                            # nodo Programa (si se acepto)
 
     @property
     def errores_lexicos(self):
@@ -74,6 +78,7 @@ def analizar(g, fuente, traza=False):
 
         if accion == -1:                                  # ---- ACEPTAR
             resultado.sintaxis_ok = True
+            resultado.arbol = pila.subtope().valor     # el <programa> reducido
             if traza:
                 print("ACEPTAR")
             break
@@ -83,21 +88,24 @@ def analizar(g, fuente, traza=False):
             numero = regla + 1
             if traza:
                 print(f"Reducir {g.texto_regla.get(numero, 'R' + str(numero))}")
+            hijos = []
             for _ in range(g.lon_regla[regla]):
-                pila.pop()      # estado
-                pila.pop()      # simbolo
+                pila.pop()                      # estado
+                hijos.append(pila.pop().valor)  # simbolo: Token o nodo
+            hijos.reverse()
+            valor = arbol.construir(numero, hijos)
             ir_a = g.tabla[pila.top().num_estado][g.id_regla[regla]]
             if ir_a == 0:
                 raise RuntimeError(
                     f"tabla LR inconsistente: sin ir_a para la regla R{numero}")
-            pila.push(NoTerminal(g.nombre_regla[regla], g.id_regla[regla]))
+            pila.push(NoTerminal(g.nombre_regla[regla], g.id_regla[regla], valor))
             pila.push(Estado(ir_a))
             resultado.reglas.append(numero)
 
         else:                                             # ---- DESPLAZAR
             if traza:
                 print(f"Desplazar, ir a {accion}")
-            pila.push(Terminal(tok.lexema, tok.columna))
+            pila.push(Terminal(tok.lexema, tok.columna, tok))
             pila.push(Estado(accion))
             tok = lexico.siguiente()
 

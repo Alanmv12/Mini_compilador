@@ -2,36 +2,41 @@
 
 ## 1. Visión general
 
-El programa analiza un archivo fuente de un lenguaje tipo C (funciones,
-variables, `if/else`, `while`, `return`, llamadas y expresiones) en **una sola
-pasada**: el analizador sintáctico LR(1) pide los tokens al léxico uno por uno,
-conforme los necesita.
+Compilador de un lenguaje tipo C (funciones, variables, `if/else`, `while`,
+`return`, llamadas y expresiones) en cuatro etapas:
 
 ```
- fuente --> Lexico.siguiente() --token--> Sintactico (pila + tabla LR) --> Resultado
-                 |                                   |
-            errores léxicos                    errores sintácticos
+fuente → LÉXICO ⇄ SINTÁCTICO → árbol → SEMÁNTICO → árbol anotado → GENERADOR → ensamblador → VM
+          (tokens bajo demanda)             (tabla de símbolos, tipos)       (máquina de pila)
 ```
+
+El parser LR(1) pide los tokens al léxico uno por uno, así que las dos primeras
+etapas corren en una sola pasada. Cada etapa solo corre si la anterior dejó algo
+útil (`src/compilador.py`): sin árbol no hay semántico, y solo se genera código si
+el programa no tiene ningún error.
 
 | Módulo | Responsabilidad |
 |---|---|
-| `src/tokens.py` | Qué texto corresponde a qué símbolo (palabras reservadas, operadores). Clase `Token`. |
-| `src/lexico.py` | Autómata que reconoce tokens y lleva línea/columna. Reporta y se recupera de errores léxicos. |
-| `src/gramatica.py` | Lee `compilador.inf` (columna de cada terminal, texto de cada regla) y `compilador.lr` (tabla LR(1)). |
-| `src/pila.py` | Pila de objetos: `Terminal`, `NoTerminal`, `Estado`. |
-| `src/sintactico.py` | Algoritmo LR(1) dirigido por tabla; produce `Resultado` con los errores. |
-| `src/main.py` | Línea de comandos: lee el archivo, imprime tokens/traza/errores y el veredicto. |
+| `src/tokens.py` | Qué texto corresponde a qué símbolo. Clase `Token`. |
+| `src/lexico.py` | Autómata que reconoce tokens y lleva línea/columna. |
+| `src/gramatica.py` | Lee `compilador.inf` y `compilador.lr`. |
+| `src/pila.py` | Pila de objetos `Terminal`, `NoTerminal`, `Estado`; cargan el valor del árbol. |
+| `src/sintactico.py` | Algoritmo LR(1) dirigido por tabla; construye el árbol al reducir. |
+| `src/arbol.py` | Nodos del árbol, acciones por regla (R1–R52) e impresión. |
+| `src/semantico.py` | Tabla de símbolos y verificación de declaraciones y tipos. |
+| `src/codegen.py` | Generador de ensamblador de máquina de pila. |
+| `src/vm.py` | Máquina virtual que ejecuta ese ensamblador. |
+| `src/compilador.py` | Une las etapas. |
+| `src/main.py` | Línea de comandos. |
 
 ## 2. Gramática y tabla LR(1)
 
 La gramática (52 reglas) y su tabla de 95 estados × 46 columnas vienen del
-profesor (`gramatica/compilador.inf` y `compilador.lr`) y **no están escritas
-en el código**: se cargan al iniciar. Las columnas 0–23 son terminales
-(`identificador`, `entero`, ..., `$`) y las 24–45 no terminales.
+profesor (`gramatica/compilador.inf` y `compilador.lr`) y **no están escritas en
+el código**: se cargan al iniciar. Las columnas 0–23 son terminales y las 24–45
+no terminales.
 
-Codificación de cada celda de la tabla:
-
-| Valor | Significado |
+| Valor de la celda | Significado |
 |---|---|
 | `0` | celda vacía → error sintáctico |
 | `-1` | aceptar |
@@ -40,76 +45,134 @@ Codificación de cada celda de la tabla:
 
 **Si el profesor cambia los IDs de los tokens** basta con reemplazar los dos
 archivos de `gramatica/`; el código obtiene los números de columna por *nombre*
-desde el `.inf`. Si un nombre que usa el léxico no existe en el `.inf`, el
-programa lo avisa al arrancar.
+desde el `.inf`. Si falta un nombre que usa el léxico, el programa lo avisa al
+arrancar.
 
-> El `.inf` dice en qué columna va cada terminal pero no qué texto reconoce
-> cada uno. Esa correspondencia (por ejemplo, que `int`, `float`, `void`,
-> `string` y `bool` son `tipo`, o que `+` y `-` son `opSuma`) es decisión del
-> léxico y se edita en `src/tokens.py`.
+> El `.inf` dice en qué columna va cada terminal pero no qué texto reconoce cada
+> uno. Esa correspondencia (por ejemplo, que `int`, `float`, `void`, `string` y
+> `bool` son `tipo`) es decisión del léxico y se edita en `src/tokens.py`.
 
-## 3. Algoritmo sintáctico
+## 3. Sintáctico y árbol
 
-La pila guarda alternadamente símbolo y estado, empezando con `$ 0`. En cada
-paso se consulta `tabla[estado_tope][columna_del_token]`:
+La pila guarda alternadamente símbolo y estado, empezando con `$ 0`. En cada paso
+se consulta `tabla[estado_tope][columna_del_token]`:
 
-- **Desplazar:** se apilan el terminal y el nuevo estado, y se pide otro token.
-- **Reducir:** se sacan `2 × longitud` elementos, se consulta el `ir_a` con el
-  estado que quedó en el tope, y se apilan el no terminal y su estado. No se
-  consume token. Las reglas vacías (`\e`) tienen longitud 0.
-- **Aceptar / error:** termina el análisis.
+- **Desplazar:** se apilan el terminal (con su `Token` como valor) y el nuevo estado.
+- **Reducir:** se sacan `2 × longitud` elementos y se juntan los valores de los
+  símbolos sacados; `arbol.construir(regla, hijos)` crea el nodo del lado izquierdo,
+  que se apila junto con el estado del ir_a. Las reglas vacías tienen longitud 0.
+- **Aceptar:** el valor del `<programa>` reducido es la raíz del árbol.
 
-Con `--traza` se imprime un renglón por paso (pila, token actual, acción).
+Nodos: `Programa`, `DefVar`, `DefFunc`, `Param`, `Asignacion`, `If`, `While`,
+`Return`, `Llamada`, `Var`, `Literal`, `BinOp`, `UnOp`. Los paréntesis no generan
+nodo. La precedencia (`!`/signo > `* /` > `+ -` > comparaciones > `== !=` > `&&` > `||`)
+y la asociatividad izquierda ya vienen resueltas en la tabla LR.
 
-## 4. Manejo de errores
+## 4. Semántico
 
-### Errores léxicos (el análisis continúa)
+Dos pasadas sobre el árbol:
+
+1. se registran las **firmas** de todas las funciones (permite llamadas hacia
+   adelante y recursión);
+2. en orden, se declaran las variables globales y se revisa el cuerpo de cada
+   función. Parámetros y variables locales ocupan **ranuras** numeradas del marco.
+
+Cada expresión recibe su tipo (`.tipo`) y cada variable su símbolo (`.simbolo`);
+el generador de código usa ambos. La tabla de símbolos se puede ver con `--simbolos`.
+
+Reglas de tipos:
+
+| Operación | Operandos válidos | Resultado |
+|---|---|---|
+| `+ - * /` | `int`, `float` | `float` si alguno lo es, si no `int` |
+| `< <= > >=` | `int`, `float` | `bool` |
+| `== !=` | numéricos, mismo tipo, o `int`/`bool` | `bool` |
+| `&& \|\| !` | `int`, `bool` | `bool` |
+| signo `+`/`-` | `int`, `float` | mismo tipo |
+| condición `if`/`while` | `int`, `bool` | — |
+
+Asignación, argumentos y `return` aceptan: mismo tipo, `int → float`, `bool → int`
+e `int → bool`. No se acepta `float → int`.
+
+## 5. Generación de código
+
+El generador recorre el árbol anotado y emite ensamblador para una **máquina de
+pila**. Decisiones principales:
+
+- Toda función regresa un valor (las `void` regresan 0). Una llamada usada como
+  sentencia termina con `POP`; `imprime` (predefinida) usa `PRINT n`.
+- Si el flujo llega al final de una función sin `return`, se regresa 0.
+- Donde un `int` se usa como `float` (asignación, argumento, `return`, operación
+  mixta) se inserta `ITOF`. La división es `DIVI` (entera, trunca hacia cero) si
+  los dos operandos son `int` y `DIVF` en otro caso.
+- `&&` y `||` usan saltos (`JZ`/`JNZ`) para **cortocircuitar**.
+- `if` → `JZ` al `else`/final; `while` → etiqueta de inicio, `JZ` de salida, `JMP`
+  de regreso.
+
+Lista completa de instrucciones y directivas en el README (sección 5.6) y en el
+docstring de `src/codegen.py`.
+
+**Por qué máquina de pila:** el curso no fijó el lenguaje destino. Se eligió una
+máquina de pila porque es portable y se puede ejecutar y comprobar en cualquier
+equipo con la VM incluida. El generador está aislado en `codegen.py`; cambiar de
+destino (por ejemplo x86) significa reemplazar solo ese módulo.
+
+## 6. Manejo de errores
+
+### Léxicos (el análisis continúa)
 
 | Situación | Mensaje | Recuperación |
 |---|---|---|
-| Carácter fuera del alfabeto (`@`, `#`, ...) | `caracter no reconocido '@'` | se descarta el carácter |
-| Real mal formado (`3.`) | `real mal formado '3.'` | se entrega el entero `3` y se descarta el punto |
-| Cadena sin cerrar | `cadena sin cerrar` | se entrega la cadena hasta el fin de línea |
-| Comentario `/* ...` sin cerrar | `comentario '/*' sin cerrar` | se ignora hasta el fin del archivo |
+| Carácter fuera del alfabeto | `caracter no reconocido '@'` | se descarta |
+| Real mal formado (`3.`) | `real mal formado '3.'` | se entrega el entero y se descarta el punto |
+| Cadena sin cerrar | `cadena sin cerrar` | se entrega hasta el fin de línea |
+| Comentario `/*` sin cerrar | `comentario '/*' sin cerrar` | se ignora hasta el fin |
 
-La recuperación está pensada para **no provocar errores sintácticos falsos**:
-tras descartar el carácter o completar la cadena, el programa suele seguir
-siendo sintácticamente válido. Aun así, un error léxico hace que el
-resultado final no sea "ACEPTADO".
+La recuperación evita provocar errores sintácticos falsos cuando se puede; aun
+así, un error léxico impide generar código.
 
-### Errores sintácticos (el análisis se detiene)
+### Sintácticos (el análisis se detiene)
 
 Cuando la celda de la tabla vale `0` se reporta línea y columna del token
-ofensivo, qué se encontró y qué se esperaba. La lista de esperados sale de las
-columnas terminales no vacías del estado actual (máximo 8, luego `...`):
+ofensivo, qué se encontró y qué se esperaba (máximo 8 símbolos, sacados de las
+columnas terminales no vacías del estado):
 
 ```
 [sintactico] linea 3, columna 13: no se esperaba '*' (opMul).
 Se esperaba: 'identificador', 'entero', 'real', 'cadena', 'opSuma', 'opNot', '('
 ```
 
-Si el token ofensivo es `$` el mensaje es `fin de archivo inesperado`
-(típico de una llave sin cerrar).
+Si el token ofensivo es `$` el mensaje es `fin de archivo inesperado`. Se decidió
+**detenerse en el primer error** (sin recuperación en modo pánico): con una tabla
+LR cruda, seguir después de un error produce cascadas de mensajes inútiles. Aun
+así, se termina de leer el archivo con el léxico para no dejar sin reportar los
+errores léxicos posteriores.
 
-Se decidió **detenerse en el primer error sintáctico** (sin recuperación en
-modo pánico): con una tabla LR cruda, seguir después de un error produce
-cascadas de mensajes que no ayudan. Aun así, después del error se termina de
-leer el archivo con el léxico para no dejar sin reportar los errores léxicos
-que vengan más adelante.
+### Semánticos (se reportan todos)
 
-### Veredicto y código de salida
+El análisis no se detiene en el primer error. Para evitar cascadas, una expresión
+con error tiene tipo `None` y las que la contienen no reportan un segundo error.
+Los mensajes están listados en el README (sección 7).
 
-| Resultado | Código de salida |
+### De ejecución
+
+La VM detecta división entre cero, recursión demasiado profunda (2000 llamadas) y
+ciclos infinitos (5 millones de pasos).
+
+### Código de salida
+
+| Código | Significado |
 |---|---|
-| `ACEPTADO` (sintaxis correcta y cero errores) | 0 |
-| `SINTAXIS CORRECTA, pero con N error(es) lexico(s)` | 1 |
-| `RECHAZADO` (error sintáctico) | 1 |
-| No se pudo abrir el archivo o cargar la gramática | 2 |
+| 0 | compiló sin errores (y, con `--ejecutar`, se ejecutó bien) |
+| 1 | errores léxicos, sintácticos o semánticos |
+| 2 | no se pudo abrir el archivo o cargar la gramática |
+| 3 | error durante la ejecución |
 
-## 5. Alcance y limitaciones
+## 7. Alcance y limitaciones
 
-- Solo análisis léxico y sintáctico: no hay análisis semántico (no se verifica
-  que las variables estén declaradas ni los tipos).
-- Los bloques de `if`/`while` (`{ ... }`) aceptan solo sentencias, no
-  declaraciones de variables: así lo define la gramática (`R28`).
-- Los errores sintácticos reportan solo el primero.
+- La gramática del curso no incluye arreglos, `for`, apuntadores ni estructuras.
+- Los bloques de `if`/`while` (`{ ... }`) aceptan solo sentencias, no declaraciones
+  de variables (regla R28).
+- Solo se reporta el primer error sintáctico.
+- No se comprueba que una función no `void` regrese valor en todos sus caminos.
+- La única función predefinida es `imprime`; no hay lectura de datos.

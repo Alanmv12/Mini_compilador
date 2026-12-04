@@ -1,0 +1,48 @@
+Archivo:   ejemplos/valido_01_basico.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== ARBOL SINTACTICO ===
+Programa
+  DefVar int x
+  DefVar float pi
+  DefFunc int suma(int a, int b)
+    DefVar int resultado
+    Asignacion resultado =
+      BinOp + : int
+        Var a : int
+        Var b : int
+    Return
+      Var resultado : int
+  DefFunc int main()
+    Asignacion x =
+      Llamada suma : int
+        Literal 2 : int
+        Literal 3 : int
+    Asignacion pi =
+      Literal 3.14 : float
+    Llamada imprime : void
+      Literal "2 + 3 =" : string
+      Var x : int
+    Llamada imprime : void
+      Literal "pi =" : string
+      Var pi : float
+    Return
+      Literal 0 : int
+
+=== TABLA DE SIMBOLOS ===
+Ambito  Nombre     Categoria  Tipo   Detalle
+global  suma       funcion    int    (int, int)
+global  main       funcion    int    ()
+global  x          global     int
+global  pi         global     float
+suma    a          param      int    ranura 0
+suma    b          param      int    ranura 1
+suma    resultado  local      int    ranura 2
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  OK
+Semantico:   OK
+Codigo:      generado (24 instrucciones)
+
+RESULTADO: COMPILADO

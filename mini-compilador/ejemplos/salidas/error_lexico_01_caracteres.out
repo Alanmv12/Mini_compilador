@@ -1,35 +1,15 @@
 Archivo:   ejemplos/error_lexico_01_caracteres.txt
 Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
 
-=== TOKENS ===
-linea:col  columna  simbolo        lexema
-1:1              4  tipo           int
-1:5              0  identificador  main
-1:9             14  (              (
-1:10            15  )              )
-1:12            16  {              {
-2:5              4  tipo           int
-2:9              0  identificador  a
-2:10            12  ;              ;
-3:5              4  tipo           int
-3:9              0  identificador  b
-3:11            12  ;              ;
-4:5              0  identificador  a
-4:7             18  =              =
-4:9              1  entero         3
-4:11            12  ;              ;
-5:5              0  identificador  b
-5:7             18  =              =
-5:9              0  identificador  a
-5:13            12  ;              ;
-6:5             21  return         return
-6:12             0  identificador  a
-6:13            12  ;              ;
-7:1             17  }              }
-
 === ERRORES ===
 [lexico] linea 3, columna 10: caracter no reconocido '#'
 [lexico] linea 4, columna 9: real mal formado '3.': faltan digitos despues del punto
 [lexico] linea 5, columna 11: caracter no reconocido '@'
 
-RESULTADO: SINTAXIS CORRECTA, pero con 3 error(es) lexico(s)
+=== ETAPAS ===
+Lexico:      3 error(es)
+Sintactico:  OK
+Semantico:   OK
+Codigo:      omitido
+
+RESULTADO: RECHAZADO

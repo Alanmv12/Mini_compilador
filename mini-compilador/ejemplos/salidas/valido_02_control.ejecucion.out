@@ -1,0 +1,15 @@
+Archivo:   ejemplos/valido_02_control.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  OK
+Semantico:   OK
+Codigo:      generado (58 instrucciones)
+
+RESULTADO: COMPILADO
+
+=== EJECUCION ===
+factorial(5) = 120 max = 120
+listo 121.5
+[main regreso 0]

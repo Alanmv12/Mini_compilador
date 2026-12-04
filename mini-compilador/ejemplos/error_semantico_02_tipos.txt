@@ -1,0 +1,22 @@
+int doble(int n) {
+    return n * 2;
+}
+
+void aviso() {
+    return 1;                      // una funcion void no regresa valor
+}
+
+int main() {
+    int a;
+    float f;
+    string s;
+    a = 2.5;                       // float -> int no se permite
+    f = a;                         // int -> float si
+    s = "hola" + 1;                // '+' no aplica a string
+    a = doble(1, 2);               // numero de argumentos
+    a = doble("x");                // tipo de argumento
+    a = aviso();                   // void usado como valor
+    if (s) a = 1;                  // condicion string
+    a = 10 / 0;                    // division entre cero
+    return;                        // main debe regresar un int
+}

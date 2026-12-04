@@ -26,4 +26,10 @@ Paso | Pila                                     | Entrada        | Accion
 === ERRORES ===
 [sintactico] linea 3, columna 13: no se esperaba '*' (opMul). Se esperaba: 'identificador', 'entero', 'real', 'cadena', 'opSuma', 'opNot', '('
 
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  ERROR (se detuvo el analisis)
+Semantico:   omitido
+Codigo:      omitido
+
 RESULTADO: RECHAZADO

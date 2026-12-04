@@ -1,0 +1,19 @@
+Archivo:   ejemplos/valido_03_recursion.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  OK
+Semantico:   OK
+Codigo:      generado (133 instrucciones)
+
+RESULTADO: COMPILADO
+
+=== EJECUCION ===
+Hola, mundo
+suma 1..10 = 55
+promedio = 29.5
+fib(10) = 55 con 177 llamadas
+7 / 2 = 3  7 / 2.0 = 3.5
+-1 2 1 1
+[main regreso 0]

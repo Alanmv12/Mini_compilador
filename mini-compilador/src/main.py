@@ -1,31 +1,57 @@
 """
-Mini compilador: analisis lexico + sintactico LR(1) combinados.
+Mini compilador: lexico + sintactico LR(1) + semantico + generacion de codigo.
 
 Uso:
-    python src/main.py archivo.txt
-    python src/main.py archivo.txt --tokens --traza
-    python src/main.py archivo.txt --gramatica otra_carpeta
+    python src/main.py programa.txt
+    python src/main.py programa.txt --ejecutar
+    python src/main.py programa.txt --tokens --traza --arbol --simbolos --asm
+    python src/main.py programa.txt -o salida.asm
+    python src/main.py programa.txt --gramatica otra_carpeta
 """
 
 import argparse
 import sys
 from pathlib import Path
 
+import arbol
 import gramatica
+from compilador import compilar
 from lexico import tokenizar
-from sintactico import analizar
+from vm import ErrorEjecucion, ejecutar
 
 RAIZ = Path(__file__).resolve().parent.parent
+
+
+def _estado_etapas(c):
+    """Lineas de resumen: que paso en cada etapa."""
+    lex = len([e for e in c.errores if e.fase == "lexico"])
+    sem = len([e for e in c.errores if e.fase == "semantico"])
+    sint = c.sintactico.sintaxis_ok
+    return [
+        ("Lexico", "OK" if lex == 0 else f"{lex} error(es)"),
+        ("Sintactico", "OK" if sint else "ERROR (se detuvo el analisis)"),
+        ("Semantico", "omitido" if c.semantico is None
+         else ("OK" if sem == 0 else f"{sem} error(es)")),
+        ("Codigo", f"generado ({c.num_instrucciones} instrucciones)" if c.asm
+         else "omitido"),
+    ]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("archivo", help="programa fuente a analizar")
+    ap.add_argument("archivo", help="programa fuente a compilar")
     ap.add_argument("-g", "--gramatica", default=str(RAIZ / "gramatica"),
                     help="carpeta con compilador.inf y compilador.lr")
     ap.add_argument("--tokens", action="store_true", help="mostrar la lista de tokens")
-    ap.add_argument("--traza", action="store_true", help="mostrar la traza de la pila")
+    ap.add_argument("--traza", action="store_true", help="mostrar la traza de la pila LR(1)")
+    ap.add_argument("--arbol", action="store_true", help="mostrar el arbol sintactico")
+    ap.add_argument("--simbolos", action="store_true", help="mostrar la tabla de simbolos")
+    ap.add_argument("--asm", action="store_true", help="mostrar el codigo generado")
+    ap.add_argument("-o", "--salida", metavar="ARCHIVO",
+                    help="guardar el codigo generado en ARCHIVO")
+    ap.add_argument("--ejecutar", action="store_true",
+                    help="ejecutar el programa compilado en la maquina virtual")
     args = ap.parse_args(argv)
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -53,25 +79,53 @@ def main(argv=None):
 
     if args.traza:
         print("=== TRAZA LR(1) ===")
-    res = analizar(g, fuente, traza=args.traza)
+    c = compilar(g, fuente, traza=args.traza)
     if args.traza:
         print()
 
-    if res.errores:
+    if args.arbol and c.sintactico.arbol is not None:
+        print("=== ARBOL SINTACTICO ===")
+        print(arbol.imprimir(c.sintactico.arbol))
+        print()
+
+    if args.simbolos and c.semantico is not None:
+        print("=== TABLA DE SIMBOLOS ===")
+        print(c.semantico.tabla_texto())
+        print()
+
+    if args.asm and c.asm:
+        print("=== CODIGO GENERADO ===")
+        print(c.asm)
+
+    if c.errores:
         print("=== ERRORES ===")
-        for e in res.errores:
+        for e in c.errores:
             print(e)
         print()
 
-    if res.ok:
-        print(f"RESULTADO: ACEPTADO ({len(res.reglas)} reducciones)")
-        return 0
-    if res.sintaxis_ok:
-        print(f"RESULTADO: SINTAXIS CORRECTA, pero con {len(res.errores_lexicos)} "
-              f"error(es) lexico(s)")
-    else:
+    print("=== ETAPAS ===")
+    for nombre, estado in _estado_etapas(c):
+        print(f"{nombre + ':':<12} {estado}")
+    print()
+
+    if c.ok and args.salida:
+        Path(args.salida).write_text(c.asm, encoding="utf-8")
+        print(f"Codigo guardado en {args.salida}")
+
+    if not c.ok:
         print("RESULTADO: RECHAZADO")
-    return 1
+        return 1
+    print("RESULTADO: COMPILADO")
+
+    if args.ejecutar:
+        print("\n=== EJECUCION ===")
+        try:
+            valor = ejecutar(c.asm)
+        except ErrorEjecucion as e:
+            print(f"Error de ejecucion: {e}", file=sys.stderr)
+            return 3
+        print(f"[main regreso {valor}]")
+    return 0
 
 
 if __name__ == "__main__":

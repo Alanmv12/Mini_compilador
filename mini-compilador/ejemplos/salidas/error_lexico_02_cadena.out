@@ -1,23 +1,14 @@
 Archivo:   ejemplos/error_lexico_02_cadena.txt
 Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
 
-=== TOKENS ===
-linea:col  columna  simbolo        lexema
-1:1              4  tipo           int
-1:5              0  identificador  main
-1:9             14  (              (
-1:10            15  )              )
-1:12            16  {              {
-2:5              0  identificador  imprime
-2:12            14  (              (
-2:13             3  cadena         "hola);
-3:5             21  return         return
-3:12             1  entero         0
-3:13            12  ;              ;
-4:1             17  }              }
-
 === ERRORES ===
 [lexico] linea 2, columna 13: cadena sin cerrar (falta '"' antes del fin de linea)
 [sintactico] linea 3, columna 5: no se esperaba 'return' (return). Se esperaba: 'opSuma', 'opMul', 'opRelac', 'opOr', 'opAnd', 'opIgualdad', ';', ',', ...
+
+=== ETAPAS ===
+Lexico:      1 error(es)
+Sintactico:  ERROR (se detuvo el analisis)
+Semantico:   omitido
+Codigo:      omitido
 
 RESULTADO: RECHAZADO

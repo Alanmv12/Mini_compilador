@@ -1,0 +1,21 @@
+Archivo:   ejemplos/error_semantico_02_tipos.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== ERRORES ===
+[semantico] linea 6, columna 5: la funcion 'aviso' es void y no puede regresar un valor
+[semantico] linea 13, columna 5: no se puede asignar un valor float a 'a' de tipo int
+[semantico] linea 15, columna 16: el operador '+' no se puede aplicar a string y int
+[semantico] linea 16, columna 9: la funcion 'doble' espera 1 argumento(s) y recibio 2
+[semantico] linea 17, columna 15: argumento 1 de 'doble': se esperaba int y se encontro string
+[semantico] linea 18, columna 9: la funcion 'aviso' es void y no regresa ningun valor
+[semantico] linea 19, columna 9: la condicion de if debe ser int o bool, no string
+[semantico] linea 20, columna 12: division entre cero
+[semantico] linea 21, columna 5: la funcion 'main' debe regresar un valor int
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  OK
+Semantico:   9 error(es)
+Codigo:      omitido
+
+RESULTADO: RECHAZADO

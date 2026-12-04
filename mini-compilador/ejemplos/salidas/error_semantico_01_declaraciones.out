@@ -1,0 +1,16 @@
+Archivo:   ejemplos/error_semantico_01_declaraciones.txt
+Gramatica: 52 reglas, tabla de 95 estados x 46 columnas
+
+=== ERRORES ===
+[semantico] linea 2, columna 5: 'x' ya esta declarado en el ambito global
+[semantico] linea 6, columna 9: la variable 'b' no esta declarada
+[semantico] linea 7, columna 5: la variable 'c' no esta declarada
+[semantico] linea 8, columna 5: la funcion 'foo' no esta declarada
+
+=== ETAPAS ===
+Lexico:      OK
+Sintactico:  OK
+Semantico:   4 error(es)
+Codigo:      omitido
+
+RESULTADO: RECHAZADO
